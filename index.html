@@ -1,0 +1,256 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Libre English | 英文添削ツール</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont,
+    "Helvetica Neue", sans-serif;
+  background: #ffffff;
+  color: #37352f;
+  margin: 0;
+  padding: 20px;
+}
+
+.container {
+  max-width: 640px;
+  margin: auto;
+}
+
+.brand {
+  font-size: 12px;
+  letter-spacing: 3px;
+  font-weight: bold;
+  color: #777;
+}
+
+h2 {
+  font-size: 24px;
+  margin: 12px 0;
+}
+
+.description {
+  font-size: 14px;
+  color: #666;
+  line-height: 1.8;
+  margin-bottom: 24px;
+}
+
+label {
+  display: block;
+  font-size: 14px;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+input, textarea {
+  width: 100%;
+  padding: 12px;
+  font-family: inherit;
+  font-size: 16px;
+  border: 1px solid #dedede;
+  border-radius: 8px;
+  background: #fafafa;
+  margin-bottom: 20px;
+}
+
+textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+button, .chatgpt-link {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  text-align: center;
+}
+
+button {
+  background: #262626;
+  color: white;
+}
+
+button:hover {
+  background: #444;
+}
+
+.chatgpt-link {
+  margin-top: 10px;
+  border: 1px solid #dedede;
+  background: white;
+  color: #37352f;
+  text-decoration: none;
+}
+
+#status {
+  font-size: 13px;
+  text-align: center;
+  color: #238636;
+  margin: 12px 0;
+}
+
+#result {
+  min-height: 200px;
+}
+
+.footer {
+  text-align: center;
+  font-size: 11px;
+  color: #999;
+  margin-top: 24px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <div class="brand">LIBRE ENGLISH</div>
+
+  <h2>学んだ英語を使ってみる</h2>
+
+  <p class="description">
+    新しく学んだ英単語・表現を使って英文を作り、
+    ChatGPTで添削を受けましょう。
+  </p>
+
+  <label for="word">① 学んだ英単語・表現</label>
+  <input
+    id="word"
+    type="text"
+    placeholder="例：look forward to"
+  >
+
+  <label for="sentence">② 自分で作った英文</label>
+  <textarea
+    id="sentence"
+    placeholder="例：I'm looking forward to meet my friends."
+  ></textarea>
+
+  <label for="context">
+    ③ 伝えたかったこと・使用する場面（任意）
+  </label>
+  <textarea
+    id="context"
+    placeholder="例：今週末、友達に会うのが楽しみです。"
+  ></textarea>
+
+  <button type="button" onclick="copyPrompt()">
+    📋 添削用プロンプトをコピーする
+  </button>
+
+  <p id="status" role="status"></p>
+
+  <textarea
+    id="result"
+    aria-label="生成されたプロンプト"
+    readonly
+    hidden
+  ></textarea>
+
+  <a
+    class="chatgpt-link"
+    href="https://chatgpt.com/"
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    ChatGPTを開く ↗
+  </a>
+
+  <div class="footer">
+    Powered by Libre English
+  </div>
+
+</div>
+
+<script>
+async function copyPrompt() {
+
+  const word = document.getElementById("word").value.trim();
+  const sentence = document.getElementById("sentence").value.trim();
+  const context = document.getElementById("context").value.trim();
+  const status = document.getElementById("status");
+  const result = document.getElementById("result");
+
+  if (!word || !sentence) {
+    status.style.color = "#b45309";
+    status.textContent =
+      "学んだ表現と自分で作った英文を入力してください。";
+    return;
+  }
+
+  const prompt = `英語を学んでいます。新しく学んだ英単語・表現を使って、自分で英文を作ってみました。
+
+以下のポイントに沿って添削してください。
+
+・英単語・表現を正しく使えているか
+・文法的に正しく、自然な英文になっているか
+・間違いや不自然な部分があれば、その理由
+・その英単語・表現の意味や使い方、注意点
+・別の場面でも使える例文を2つ
+
+添削する際は、私が学んだ英単語・表現をできる限り残してください。文脈に合わない場合は、その理由と、より適切な表現を教えてください。
+
+解説は日本語でお願いします。
+
+【学んだ英単語・表現】
+${word}
+
+【自分で作った英文】
+${sentence}
+
+【伝えたかったこと・使用する場面（任意）】
+${context || "指定なし"}`;
+
+  result.value = prompt;
+  result.hidden = true;
+
+  let copied = false;
+
+  try {
+    await navigator.clipboard.writeText(prompt);
+    copied = true;
+  } catch (error) {
+    result.hidden = false;
+    result.focus();
+    result.select();
+
+    try {
+      copied = document.execCommand("copy");
+    } catch (error) {
+      copied = false;
+    }
+  }
+
+  if (copied) {
+    result.hidden = true;
+    status.style.color = "#238636";
+    status.textContent =
+      "✓ コピーしました！ChatGPTに貼り付けてください。";
+  } else {
+    result.hidden = false;
+    result.focus();
+    result.select();
+    status.style.color = "#b45309";
+    status.textContent =
+      "自動コピーできないため、表示された文章を手動でコピーしてください。";
+  }
+}
+</script>
+
+</body>
+</html>
